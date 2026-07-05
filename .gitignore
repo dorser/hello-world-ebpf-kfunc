@@ -1,0 +1,8 @@
+# Editor / OS cruft
+*~
+*.swp
+.DS_Store
+
+# Inspektor Gadget runtime capture (from `make run` redirection, etc.)
+gadget.out
+gadget.err
