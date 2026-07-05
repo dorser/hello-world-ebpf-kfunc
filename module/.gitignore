@@ -1,0 +1,8 @@
+# The kernel module build produces many artifacts (.ko, .o, .mod*, .*.cmd,
+# Module.symvers, modules.order, ...). Ignore everything here and track only
+# the sources.
+*
+!.gitignore
+!Makefile
+!hello_kfunc.c
+!gen-btf.sh
