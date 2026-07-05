@@ -1,0 +1,14 @@
+name: trace hello kfunc
+description: |
+  On each execve(2), call the bpf_hello_world() kfunc exported by the
+  hello_kfunc kernel module and report the "Hello, world!" string it writes.
+  Demonstrates calling a kfunc defined in an out-of-tree kernel module from an
+  Inspektor Gadget image-based gadget.
+homepageURL: https://github.com/inspektor-gadget/inspektor-gadget
+datasources:
+  exec:
+    fields:
+      hello:
+        annotations:
+          description: greeting written by the bpf_hello_world() kfunc
+          columns.width: "16"
