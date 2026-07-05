@@ -9,6 +9,9 @@
 #include <linux/btf.h>
 #include <linux/btf_ids.h>
 
+/* kallsyms-visible flag the gadget weak-references to detect this module. */
+int hello_kfunc_loaded __attribute__((used)) = 1;
+
 __bpf_kfunc_start_defs();
 
 /* The "__sz" suffix marks dst as a writable buffer of dst__sz bytes. */

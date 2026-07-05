@@ -12,8 +12,14 @@
 
 #define GREETING_LEN 16
 
-/* kfunc provided by the hello_kfunc kernel module. */
-extern void bpf_hello_world(char *dst, __u32 dst__sz) __ksym;
+/* kfunc provided by the hello_kfunc module; __weak so the gadget still loads
+ * (and just skips the call) when the module isn't inserted. */
+extern void bpf_hello_world(char *dst, __u32 dst__sz) __ksym __weak;
+
+/* Weak var ksym used only to detect whether hello_kfunc.ko is loaded. cilium
+ * resolves var ksyms via kallsyms (unlike kfunc addresses), so this works.
+ * Type must be bare `void` (not `const void`) for cilium's .ksyms loader. */
+extern void hello_kfunc_loaded __ksym __weak;
 
 struct event {
 	gadget_timestamp timestamp_raw;
@@ -33,7 +39,10 @@ int trace_execve(struct trace_event_raw_sys_enter *ctx)
 		return 0;
 
 	event->timestamp_raw = bpf_ktime_get_ns();
-	bpf_hello_world(event->hello, sizeof(event->hello));
+	if (bpf_ksym_exists(&hello_kfunc_loaded))
+		bpf_hello_world(event->hello, sizeof(event->hello));
+	else
+		__builtin_memcpy(event->hello, "no kfunc", 9);
 
 	gadget_submit_buf(ctx, &events, event, sizeof(*event));
 	return 0;

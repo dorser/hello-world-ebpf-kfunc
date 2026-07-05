@@ -71,18 +71,27 @@ Hello, world!
 The string is written by the kernel module's kfunc, called from the gadget's
 eBPF program.
 
-## Proving the kfunc really comes from the module
+## Handling the module not being loaded
 
-Unload the module and run the gadget again — it fails to load, because the
-loader cannot resolve the kfunc:
+The gadget doesn't hard-fail when `hello_kfunc.ko` is absent. The kfunc is
+declared `__weak` and guarded with `bpf_ksym_exists()`, so if the module isn't
+loaded the call is skipped and the gadget reports `no kfunc` instead:
 
 ```console
-$ make unload
+$ make unload   # stop any running gadget first (a live gadget pins the module)
 $ make run
-Error: ... program trace_execve: fixing up kfuncs: kfunc "bpf_hello_world": not supported
+HELLO
+no kfunc
+no kfunc
 ```
 
-Re-`insmod` the module and it works again.
+Load the module and re-run, and the rows are `Hello, world!` again (the check is
+resolved at load time, so re-run the gadget after `insmod`).
+
+> Presence is detected via a weak `void` ksym (`hello_kfunc_loaded`, a symbol the
+> module exports) resolved through kallsyms. Using `bpf_ksym_exists()` directly on
+> the kfunc trips a bug in the loader (cilium/ebpf v0.21.0) when the kfunc is
+> present, so we key off a var ksym instead.
 
 ## Cleanup
 
